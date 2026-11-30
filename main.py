@@ -79,6 +79,8 @@ app = FastAPI(title="NUCLEO · Sync Logic API", version="1.1.0", lifespan=lifesp
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
+    # Alias y previews de Vercel del proyecto (nucleo-ia.vercel.app, nucleo-ia-git-*.vercel.app, ...)
+    allow_origin_regex=r"^https://nucleo-ia[a-z0-9-]*\.vercel\.app$",
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
