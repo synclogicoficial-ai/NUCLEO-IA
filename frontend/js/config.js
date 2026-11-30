@@ -1,0 +1,1 @@
+window.NX={config:{BASE_URL:'http://127.0.0.1:8000',HEALTH_PATH:'/openapi.json',TIMEOUT_MS:10000,CHAT_TIMEOUT_MS:60000,ENV:'LOCAL',VOICE_WORD:'Núcleo'}};

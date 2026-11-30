@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NUCLEO · Sync Logic</title><link rel="icon" href="assets/isotipo.png">
+<link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/hud.css"><link rel="stylesheet" href="css/animations.css"><link rel="stylesheet" href="css/chat.css"></head>
+<body data-state="offline"><canvas id="bg" aria-hidden="true"></canvas>
+<header class="top"><img class="logo" src="assets/logo.png" alt="Sync Logic"><h1 class="sysname">NUCLEO</h1>
+<span class="env" id="env">LOCAL</span><span class="conn" role="status"><i class="dot"></i><b id="connText">DESCONECTADO</b></span>
+<time id="clock"></time><button class="ico" id="voiceBtn" aria-pressed="true" title="Voz de NUCLEO">Voz: sí</button>
+<button class="ico" data-go="settings" aria-label="Configuración">⚙</button></header>
+<nav class="side" aria-label="Módulos">
+<button data-go="core" aria-current="page">CORE / Dashboard</button><button data-go="neural">Neural Network</button>
+<button data-go="api">API Monitor</button><button data-go="endpoints">Endpoint Explorer</button><button data-go="data">Data Console</button>
+<button data-go="logs" data-pending>System Logs</button><button data-go="settings" data-pending>Settings</button></nav>
+<main>
+<section class="view" id="v-core"><div class="stage">
+<div class="col"><div class="panel"><h2>Estado del backend</h2><p class="big" id="mStatus">Sin verificar</p></div>
+<div class="panel"><h2>Actividad de conexiones</h2><p class="mono" id="mReq">0 (0 ok / 0 error)</p></div>
+<div class="panel"><h2>Tiempo de respuesta</h2><p class="big mono" id="mMs">—</p></div></div>
+<div class="corewrap"><canvas id="core" role="img" aria-label="Núcleo central de NUCLEO"></canvas>
+<button class="btn primary" id="verify">VERIFICAR SISTEMA</button></div>
+<div class="col"><div class="panel"><h2>Código HTTP</h2><p class="big mono" id="mHttp">—</p></div>
+<div class="panel"><h2>Última sincronización</h2><p class="mono" id="mSync">—</p></div>
+<div class="panel"><h2>Backend</h2><p class="mono" id="mUrl"></p></div></div></div></section>
+<section class="view" id="v-api" hidden><div class="panel"><h2>Tiempo de respuesta por petición (ms)</h2><canvas id="spark" height="160"></canvas></div></section>
+<section class="view" id="v-endpoints" hidden><div class="panel"><h2>Endpoints detectados en /openapi.json</h2>
+<p id="epNote" class="muted">Pulsa VERIFICAR SISTEMA para leer los endpoints reales del backend.</p><ul class="eps" id="eps"></ul></div></section>
+<section class="view" id="v-data" hidden><form class="panel" id="reqForm"><h2>Enviar petición</h2>
+<div class="row"><select id="fMethod" aria-label="Método"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+<input id="fPath" value="/" aria-label="Ruta" autocomplete="off"><button class="btn primary" type="submit">ENVIAR</button></div>
+<textarea id="fBody" rows="4" aria-label="Cuerpo JSON" placeholder='Cuerpo JSON (POST, PUT, PATCH). Ejemplo: {"campo": "valor"}'></textarea><p class="err" id="fErr" role="alert"></p></form></section>
+<section class="view" id="v-neural" hidden><div class="panel chat">
+<div class="row"><h2>Neural Network · chat con NUCLEO</h2><span class="sp"></span><button class="btn" id="chatReset" type="button">Nueva conversación</button></div>
+<div id="chatLog" class="chatlog" role="log" aria-live="polite"></div>
+<p class="err" id="chatErr" role="alert"></p>
+<form id="chatForm" class="row"><textarea id="chatInput" rows="2" maxlength="8000" aria-label="Mensaje para NUCLEO" placeholder="Escribe un mensaje. Enter envía, Shift+Enter salta de línea."></textarea><button class="btn primary" id="chatSend" type="submit">ENVIAR</button></form></div></section>
+<section class="view" id="v-pending" hidden><div class="panel"><h2 id="pTitle">Módulo</h2><p>Módulo pendiente. Aún no está implementado.</p></div></section>
+<section class="panel console"><div class="row"><h2>Consola técnica</h2><span class="sp"></span><button class="btn" id="copy">Copiar</button><button class="btn" id="clear">Limpiar</button></div>
+<div class="cgrid"><ul id="hist" class="hist" aria-label="Historial"></ul><pre id="out" tabindex="0">Sin resultados. Pulsa VERIFICAR SISTEMA.</pre></div></section></main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/particles.js"></script><script src="js/core.js"></script><script src="js/dashboard.js"></script><script src="js/app.js"></script><script src="js/chat.js"></script></body></html>

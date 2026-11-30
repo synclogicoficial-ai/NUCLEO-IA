@@ -1,0 +1,8 @@
+@keyframes blink{to{opacity:.2}}
+@keyframes scan{from{top:4%}to{top:78%}}
+@keyframes boot{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes ripple{from{transform:scale(0);opacity:.6}to{transform:scale(1);opacity:0}}
+.top,.side,.stage .panel{animation:boot .7s ease-out both}.side{animation-delay:.15s}.stage .panel{animation-delay:.3s}
+.view:not([hidden]){animation:boot .35s ease-out}
+.ripple{position:absolute;border-radius:50%;background:var(--w);width:200px;height:200px;margin:-100px 0 0 -100px;pointer-events:none;animation:ripple .6s ease-out forwards}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
