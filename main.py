@@ -83,6 +83,7 @@ class TTSRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     model: str
+    tokens: int = 0
 
 
 # ---------- Instancia ----------
@@ -104,6 +105,7 @@ app.add_middleware(
     allow_origin_regex=r"^https://nucleo-ia[a-z0-9-]*\.vercel\.app$",
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
+    expose_headers=["X-Tokens", "X-Model"],
 )
 
 
@@ -167,15 +169,19 @@ async def chat(req: ChatRequest):
         )
     except Exception as exc:
         logging.exception("Fallo al consultar Gemini")
+        if getattr(exc, "code", None) == 429:
+            raise HTTPException(429, "Se alcanzó el límite de tu clave de Gemini. Revisa Ajustes > Consumo.") from exc
         raise HTTPException(
             502, f"Error al consultar Gemini ({type(exc).__name__}): {str(exc)[:300]}") from exc
 
     if not result.text:
         raise HTTPException(502, "Gemini no devolvió texto (posible bloqueo de seguridad).")
-    return ChatResponse(reply=result.text, model=GEMINI_MODEL)
+    usage = result.usage_metadata
+    return ChatResponse(reply=result.text, model=GEMINI_MODEL,
+                        tokens=(usage.total_token_count if usage else 0) or 0)
 
 
-async def synthesize(text: str, voice: str) -> bytes:
+async def synthesize(text: str, voice: str) -> tuple[bytes, int]:
     """Convierte texto en audio WAV con Gemini TTS (Interactions API)."""
     if not GEMINI_API_KEY or USE_VERTEX:
         raise HTTPException(503, "La voz natural necesita una clave de Gemini (AI Studio).")
@@ -194,15 +200,19 @@ async def synthesize(text: str, voice: str) -> bytes:
             res = await http.post(TTS_URL, json=body, headers={"x-goog-api-key": GEMINI_API_KEY})
         if res.status_code != 200:
             logging.error("TTS %s: %s", res.status_code, res.text[:500])
+            if res.status_code == 429:
+                raise HTTPException(429, "Se alcanzó el límite de la voz natural en tu clave de Gemini.")
             raise HTTPException(502, f"Gemini TTS respondió {res.status_code}: {res.text[:300]}")
+        data = res.json()
         blocks = [
             c["data"]
-            for step in res.json().get("steps", []) if step.get("type") == "model_output"
+            for step in data.get("steps", []) if step.get("type") == "model_output"
             for c in step.get("content", []) if c.get("type") == "audio" and c.get("data")
         ]
         if not blocks:
             raise HTTPException(502, "Gemini TTS no devolvió audio.")
-        return base64.b64decode(blocks[-1])
+        tokens = (data.get("usage") or {}).get("total_tokens") or 0
+        return base64.b64decode(blocks[-1]), int(tokens)
     except HTTPException:
         raise
     except Exception as exc:
@@ -212,7 +222,9 @@ async def synthesize(text: str, voice: str) -> bytes:
 
 @app.post("/api/tts")
 async def tts(req: TTSRequest):
-    return Response(await synthesize(req.text, req.voice), media_type="audio/wav")
+    audio, tokens = await synthesize(req.text, req.voice)
+    return Response(audio, media_type="audio/wav",
+                    headers={"X-Tokens": str(tokens), "X-Model": GEMINI_TTS_MODEL})
 
 
 _tts_check: dict | None = None
@@ -224,7 +236,7 @@ async def tts_status():
     global _tts_check
     if _tts_check is None:
         try:
-            audio = await synthesize("Núcleo en línea.", "Sulafat")
+            audio, _ = await synthesize("Núcleo en línea.", "Sulafat")
         except HTTPException as exc:
             return {"ok": False, "model": GEMINI_TTS_MODEL, "error": exc.detail}
         _tts_check = {"ok": True, "model": GEMINI_TTS_MODEL, "bytes": len(audio),

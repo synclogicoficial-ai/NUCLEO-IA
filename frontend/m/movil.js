@@ -66,7 +66,8 @@ async function send(spoken){const text=$('input').value.trim();if(!text||sending
   setState(r.status?'online':'error');$('hint').textContent='';const d=r.data&&r.data.detail;$('err').textContent=typeof d==='string'?d:r.error||'Error desconocido'}}
 
 // ---------- Sistema ----------
-async function request(method,path,opts){const r=await NX.api.request(method,path,opts);reqs.unshift(r);reqs.length=Math.min(reqs.length,30);
+async function request(method,path,opts){const r=await NX.api.request(method,path,opts);
+ if(path==='/api/chat'&&r.status)NX.uso.add('chat',{ok:r.ok,status:r.status,tokens:r.data&&r.data.tokens,model:r.data&&r.data.model});reqs.unshift(r);reqs.length=Math.min(reqs.length,30);
  $('dMs').textContent=r.ms+' ms';$('hist').replaceChildren(...reqs.map(h=>li(`${h.at.toLocaleTimeString('es-MX')} ${h.method} ${h.path} ${h.status||'ERR'} ${h.ms}ms`)));return r}
 const li=t=>{const e=document.createElement('li');e.textContent=t;return e};
 async function check(){const r=await request('GET','/health'),d=r.data||{},ok=r.ok&&d.status==='ok';
@@ -96,7 +97,9 @@ for(const [label,text] of [['Redactar un mensaje','Ayúdame a redactar un mensaj
 function reset(){quiet();history=[];store.set('chat',history);$('log').replaceChildren();body.classList.add('empty');$('err').textContent='';$('input').value='';grow();if(on&&!sending)idle()}
 $('newBtn').onclick=reset;
 $('wipe').onclick=()=>{reset();$('sheet').close()};
-$('setBtn').onclick=()=>{if(V.listening){V.cancelListen();idle()}$('sheet').showModal()};
+$('setBtn').onclick=()=>{if(V.listening){V.cancelListen();idle()}NX.uso.render();$('sheet').showModal()};
+$('checkKey').onclick=async()=>{const out=$('keyNote');out.textContent='Revisando…';const r=await request('GET','/api/models');
+ out.textContent=r.ok?'Clave válida: '+r.data.available.length+' modelos disponibles.':'La clave no respondió. '+String(r.data&&r.data.detail||r.error).slice(0,200)};
 $('close').onclick=()=>$('sheet').close();
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
 for(const [id,key] of [['sVoice','voice'],['sEngine','engine'],['sName','name'],['sLoop','loop'],['sUser','user'],['sStyle','style']]){

@@ -14,6 +14,7 @@ function chunks(t,max){const out=[];let cur='';
  if(cur.trim())out.push(cur);return out.map(s=>s.trim()).filter(Boolean)}
 async function fetchAudio(text,voice,signal){const timer=setTimeout(()=>ctl.abort(),30000);
  try{const r=await fetch(C.BASE_URL+'/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice}),signal});
+  NX.uso.add('voz',{ok:r.ok,status:r.status,tokens:+r.headers.get('X-Tokens')||0,model:r.headers.get('X-Model')});
   if(!r.ok){let d='';try{d=(await r.json()).detail}catch{}throw new Error(typeof d==='string'&&d?d:'HTTP '+r.status)}
   return await ctx.decodeAudioData(await r.arrayBuffer())}finally{clearTimeout(timer)}}
 const play=buf=>new Promise(done=>{const n=ctx.createBufferSource();n.buffer=buf;n.connect(analyser);n.onended=()=>{if(node===n)node=null;done()};node=n;n.start()});

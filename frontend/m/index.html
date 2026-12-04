@@ -34,6 +34,16 @@
 <dialog id="sheet" aria-label="Ajustes">
  <div class="sheetHead"><h2>Ajustes</h2><button id="close" class="icon" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="sheetBody">
+  <h3>Consumo de la API Key · hoy</h3>
+  <div id="usage"></div>
+  <p class="note" id="reset"></p>
+  <label class="item">Límite diario de chat<input type="number" id="limChat" min="0" inputmode="numeric" placeholder="De AI Studio"></label>
+  <label class="item">Límite diario de voz<input type="number" id="limVoz" min="0" inputmode="numeric" placeholder="De AI Studio"></label>
+  <details><summary class="item">Últimos 7 días</summary><ul id="days"></ul></details>
+  <button class="item act" id="checkKey" type="button">Revisar API Key</button>
+  <p class="note" id="keyNote" role="status"></p>
+  <a class="item act" href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener">Ver límites reales en AI Studio</a>
+  <p class="note">Cuenta solo lo que se usa desde este teléfono en esta pantalla. Google no permite consultar el saldo con la clave; el dato oficial está en AI Studio.</p>
   <h3>Voz</h3>
   <label class="item">Responder con voz<input type="checkbox" id="sVoice"></label>
   <label class="item">Tipo de voz<select id="sEngine"><option value="natural">Natural (Gemini)</option><option value="phone">Del teléfono</option></select></label>
@@ -54,5 +64,5 @@
   <button class="item act danger" id="shutdown" type="button">Apagar núcleo</button>
  </div>
 </dialog>
-<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="orb.js"></script><script src="voz.js"></script><script src="movil.js"></script>
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="uso.js"></script><script src="orb.js"></script><script src="voz.js"></script><script src="movil.js"></script>
 </body></html>
