@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#050505"><meta name="mobile-web-app-capable" content="yes">
+<title>NUCLEO · Sync Logic</title><link rel="icon" href="../assets/isotipo.png">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="movil.css"></head>
+<body class="off empty" data-state="offline">
+<main id="app">
+<header>
+ <span class="brand">NUCLEO</span>
+ <span class="status" role="status"><i></i><b id="statusText">Apagado</b></span>
+ <button id="newBtn" class="icon on-only" type="button" aria-label="Nueva conversación"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button id="setBtn" class="icon" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+</header>
+<section id="hero">
+ <button id="orbBtn" type="button" aria-label="Núcleo: tócalo para hablar"><canvas id="orb"></canvas></button>
+ <p id="hint" aria-live="polite"></p>
+</section>
+<section id="log" class="on-only" role="log" aria-live="polite"></section>
+<section id="off">
+ <button id="power" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v9M7 6.3a8 8 0 1 0 10 0"/></svg><span>PRENDER</span></button>
+ <p id="offNote">Toca para encender el núcleo</p>
+</section>
+<footer class="on-only">
+ <div id="chips"></div>
+ <p id="err" role="alert"></p>
+ <form id="form">
+  <textarea id="input" rows="1" maxlength="8000" placeholder="Pregúntale a NUCLEO" aria-label="Mensaje"></textarea>
+  <button id="mic" class="icon" type="button" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="send" class="icon go" type="submit" aria-label="Enviar" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+ </form>
+</footer>
+</main>
+
+<dialog id="sheet" aria-label="Ajustes">
+ <div class="sheetHead"><h2>Ajustes</h2><button id="close" class="icon" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="sheetBody">
+  <h3>Voz</h3>
+  <label class="item">Responder con voz<input type="checkbox" id="sVoice"></label>
+  <label class="item">Tipo de voz<select id="sEngine"><option value="natural">Natural (Gemini)</option><option value="phone">Del teléfono</option></select></label>
+  <label class="item">Voz natural<select id="sName"><option value="Sulafat">Sulafat · cálida</option><option value="Kore">Kore · firme</option><option value="Aoede">Aoede · ligera</option><option value="Leda">Leda · juvenil</option><option value="Achird">Achird · amigable</option><option value="Puck">Puck · animada</option><option value="Charon">Charon · informativa</option><option value="Orus">Orus · seria</option></select></label>
+  <label class="item">Conversación continua<input type="checkbox" id="sLoop"></label>
+  <button class="item act" id="testVoice" type="button">Probar voz</button>
+  <p class="note" id="voiceNote"></p>
+  <h3>Conversación</h3>
+  <label class="item">Tu nombre<input type="text" id="sUser" maxlength="40" placeholder="Opcional" autocomplete="given-name"></label>
+  <label class="item">Respuestas<select id="sStyle"><option value="breve">Breves</option><option value="normal">Normales</option><option value="detallado">Detalladas</option></select></label>
+  <button class="item act" id="wipe" type="button">Borrar conversación</button>
+  <h3>Sistema</h3>
+  <dl><dt>Backend</dt><dd id="dStatus">Sin verificar</dd><dt>Modelo</dt><dd id="dModel">—</dd><dt>Respuesta</dt><dd id="dMs">—</dd><dt>Entorno</dt><dd id="dEnv">—</dd><dt>Servidor</dt><dd id="dUrl">—</dd></dl>
+  <button class="item act" id="verify" type="button">Verificar sistema</button>
+  <details><summary class="item">Endpoints</summary><ul id="eps"><li>Verifica el sistema para verlos.</li></ul></details>
+  <details><summary class="item">Registro de peticiones</summary><ul id="hist"><li>Sin peticiones.</li></ul><button class="item act" id="copy" type="button">Copiar registro</button></details>
+  <a class="item act" href="../?panel">Abrir panel completo</a>
+  <button class="item act danger" id="shutdown" type="button">Apagar núcleo</button>
+ </div>
+</dialog>
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="orb.js"></script><script src="voz.js"></script><script src="movil.js"></script>
+</body></html>
